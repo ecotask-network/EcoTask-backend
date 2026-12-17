@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import { UserRole } from '@prisma/client';
 import prisma from '../utils/prisma.js';
 import { castValidatorVoteSchema } from '../utils/validation.js';
 import { listPendingReviews, castVote } from '../services/validatorService.js';
@@ -6,7 +7,7 @@ import { asyncHandler } from '../utils/asyncHandler.js';
 
 export const listValidators = asyncHandler(async (_req: Request, res: Response) => {
   const validators = await prisma.user.findMany({
-    where: { role: 'validator' },
+    where: { role: UserRole.validator },
     select: {
       id: true,
       wallet: true,
@@ -32,7 +33,7 @@ export const activateValidator = asyncHandler(async (req: Request, res: Response
 
   const updated = await prisma.user.update({
     where: { id: user.id },
-    data: { role: 'validator' },
+    data: { role: UserRole.validator },
     select: { id: true, wallet: true, role: true },
   });
 
@@ -47,13 +48,13 @@ export const deactivateValidator = asyncHandler(async (req: Request, res: Respon
   if (!user) {
     return res.status(404).json({ error: 'user not found' });
   }
-  if (user.role === 'admin') {
+  if (user.role === UserRole.admin) {
     return res.status(400).json({ error: 'cannot demote an admin user' });
   }
 
   const updated = await prisma.user.update({
     where: { id: user.id },
-    data: { role: 'user' },
+    data: { role: UserRole.user },
     select: { id: true, wallet: true, role: true },
   });
 

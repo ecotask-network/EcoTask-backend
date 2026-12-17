@@ -1,5 +1,5 @@
 import { NextFunction, Request, Response } from 'express';
-import type { Prisma } from '@prisma/client';
+import { ClaimStatus, TaskStatus, UserRole, type Prisma } from '@prisma/client';
 import prisma from '../utils/prisma.js';
 import {
   submitProofSchema,
@@ -44,7 +44,7 @@ async function checkSubmissionEligibility(
   if (!task) {
     return { status: 404, error: 'task not found' };
   }
-  if (task.status !== 'ACTIVE') {
+  if (task.status !== TaskStatus.ACTIVE) {
     return { status: 400, error: 'task is not active' };
   }
 
@@ -52,7 +52,7 @@ async function checkSubmissionEligibility(
     where: {
       taskId,
       userId,
-      status: 'active',
+      status: ClaimStatus.active,
       expiresAt: { gt: new Date() },
     },
     select: { id: true },
@@ -305,7 +305,7 @@ async function isAdmin(userId: string): Promise<boolean> {
     where: { id: userId },
     select: { role: true },
   });
-  return user?.role === 'admin';
+  return user?.role === UserRole.admin;
 }
 
 export const listPendingProofs = asyncHandler(async (req: Request, res: Response) => {

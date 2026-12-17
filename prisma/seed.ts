@@ -1,4 +1,4 @@
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient, Prisma } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
@@ -6,7 +6,7 @@ function daysFromNow(days: number): Date {
   return new Date(Date.now() + days * 24 * 60 * 60 * 1000);
 }
 
-const SAMPLE_TASKS = [
+const SAMPLE_TASKS: Prisma.TaskCreateInput[] = [
   {
     title: 'Clean up Riverside Park',
     description:

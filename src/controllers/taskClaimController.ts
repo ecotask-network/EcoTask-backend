@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import { ClaimStatus, TaskStatus } from '@prisma/client';
 import prisma from '../utils/prisma.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
@@ -13,7 +14,7 @@ export const claimTask = asyncHandler(async (req: Request, res: Response) => {
     if (!task) {
       return { status: 404 as const, body: { error: 'task not found' } };
     }
-    if (task.status !== 'ACTIVE') {
+    if (task.status !== TaskStatus.ACTIVE) {
       return { status: 400 as const, body: { error: 'task is not active' } };
     }
 
@@ -23,7 +24,7 @@ export const claimTask = asyncHandler(async (req: Request, res: Response) => {
 
     if (
       existingClaim &&
-      existingClaim.status === 'active' &&
+      existingClaim.status === ClaimStatus.active &&
       existingClaim.expiresAt > new Date()
     ) {
       return { status: 409 as const, body: { error: 'task already claimed by you' } };
@@ -33,7 +34,7 @@ export const claimTask = asyncHandler(async (req: Request, res: Response) => {
       const updated = await tx.taskClaim.update({
         where: { id: existingClaim.id },
         data: {
-          status: 'active',
+          status: ClaimStatus.active,
           claimedAt: new Date(),
           expiresAt: new Date(Date.now() + CLAIM_DURATION_MS),
         },
@@ -45,7 +46,7 @@ export const claimTask = asyncHandler(async (req: Request, res: Response) => {
       data: {
         userId,
         taskId,
-        status: 'active',
+        status: ClaimStatus.active,
         expiresAt: new Date(Date.now() + CLAIM_DURATION_MS),
       },
     });
@@ -64,13 +65,13 @@ export const releaseClaim = asyncHandler(async (req: Request, res: Response) => 
     where: { taskId_userId: { taskId, userId } },
   });
 
-  if (!claim || claim.status !== 'active') {
+  if (!claim || claim.status !== ClaimStatus.active) {
     return res.status(404).json({ error: 'no active claim found' });
   }
 
   await prisma.taskClaim.update({
     where: { id: claim.id },
-    data: { status: 'released' },
+    data: { status: ClaimStatus.released },
   });
 
   return res.status(204).send();
@@ -82,7 +83,7 @@ export const getTaskClaims = asyncHandler(async (req: Request, res: Response) =>
   const claims = await prisma.taskClaim.findMany({
     where: {
       taskId,
-      status: 'active',
+      status: ClaimStatus.active,
       expiresAt: { gt: new Date() },
     },
     include: { user: { select: { id: true, wallet: true, name: true } } },
