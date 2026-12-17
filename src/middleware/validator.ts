@@ -1,4 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
+import { UserRole } from '@prisma/client';
 import prisma from '../utils/prisma.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 
@@ -9,7 +10,7 @@ export const validatorMiddleware = asyncHandler(
     }
 
     const user = await prisma.user.findUnique({ where: { id: req.user.userId } });
-    if (!user || (user.role !== 'validator' && user.role !== 'admin')) {
+    if (!user || (user.role !== UserRole.validator && user.role !== UserRole.admin)) {
       return res.status(403).json({ error: 'validator access required' });
     }
 

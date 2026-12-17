@@ -1,4 +1,5 @@
 import { Request, Response } from 'express';
+import { TaskStatus } from '@prisma/client';
 import prisma from '../utils/prisma.js';
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { formatRewardAmount } from '../utils/reward.js';
@@ -7,7 +8,7 @@ export const getPlatformAnalytics = asyncHandler(async (_req: Request, res: Resp
   const [totalTasks, activeTasks, totalUsers, totalProofs, approvedStats] =
     await Promise.all([
       prisma.task.count(),
-      prisma.task.count({ where: { status: 'ACTIVE' } }),
+      prisma.task.count({ where: { status: TaskStatus.ACTIVE } }),
       prisma.user.count(),
       prisma.proof.count(),
       prisma.$queryRaw<Array<{ count: number; total_reward_micros: bigint }>>`

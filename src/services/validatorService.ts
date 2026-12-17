@@ -1,3 +1,4 @@
+import { UserRole } from '@prisma/client';
 import prisma from '../utils/prisma.js';
 import config from '../config/default.js';
 import logger from '../utils/logger.js';
@@ -36,7 +37,7 @@ export async function assignValidators(
   if (existing > 0) return existing;
 
   const validators = await prisma.user.findMany({
-    where: { role: 'validator', id: { not: proof.userId } },
+    where: { role: UserRole.validator, id: { not: proof.userId } },
     orderBy: { reviewCount: 'asc' },
     take: count,
     select: { id: true },

@@ -1,11 +1,11 @@
 import prisma from '../utils/prisma.js';
 import { decodeCursor, encodeCursor } from '../utils/cursor.js';
 import { buildBoundingBoxFilter } from '../services/geoService.js';
-import type { Prisma } from '@prisma/client';
+import type { Prisma, TaskStatus } from '@prisma/client';
 
 export interface TaskFilters {
   type?: string;
-  status?: string;
+  status?: TaskStatus;
   minRewardMicros?: bigint;
   maxRewardMicros?: bigint;
   swLat?: number;
@@ -106,7 +106,7 @@ export async function updateTask(
     lng?: number;
     radiusMeters?: number;
     maxCompletions?: number;
-    status?: string;
+    status?: TaskStatus;
     expiresAt?: Date;
   },
 ) {
@@ -133,7 +133,7 @@ export type SlotClaimResult =
 type SlotRow = {
   completed_count: number;
   max_completions: number | null;
-  status: string;
+  status: TaskStatus;
 };
 
 export async function claimCompletionSlot(
