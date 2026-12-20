@@ -134,7 +134,7 @@ async function seed(): Promise<void> {
     id: `${RUN}-c-${i + 1}`,
     userId: `${RUN}-u-${(i % USERS) + 1}`,
     taskId: `${RUN}-t-${Math.floor(i / USERS) + 1}`,
-    status: i % 2 === 0 ? 'active' : 'expired',
+    status: i % 2 === 0 ? 'ACTIVE' : 'EXPIRED',
     claimedAt: new Date(),
     expiresAt:
       i % 2 === 0 ? new Date(Date.now() + 86400000) : new Date(Date.now() - 86400000),
@@ -255,7 +255,7 @@ describe('Issue #17: hot-path indexes', () => {
   it('getTaskClaims plan uses the task_id+status index (no seq scan)', async () => {
     if (!dbAvailable) return;
     const { indexScan, seqScanOnHotTable } = await explain(
-      `SELECT c.id FROM task_claims c WHERE c.task_id = '${RUN}-t-1' AND c.status = 'active' AND c.expires_at > now()`,
+      `SELECT c.id FROM task_claims c WHERE c.task_id = '${RUN}-t-1' AND c.status = 'ACTIVE' AND c.expires_at > now()`,
       'task_claims',
     );
     expect(indexScan).toBe(true);
