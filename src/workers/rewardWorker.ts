@@ -82,7 +82,7 @@ export function startRewardWorker(): void {
 
         const proof = await prisma.proof.findUnique({
           where: { id: proofId },
-          include: { user: true, task: true },
+          include: { user: true, task: true, photos: { take: 1 } },
         });
         if (!proof) {
           throw new Error('Proof not found');
@@ -98,11 +98,17 @@ export function startRewardWorker(): void {
 
         let txHash: string;
         try {
+          const onChainRaw = (proof.task as { onChainTaskId?: number | bigint | null })
+            .onChainTaskId;
           txHash = await submitReward({
             userWallet: proof.user.wallet,
             taskId: proof.taskId,
             amount: proof.task.rewardAmountMicros.toString(),
             assetCode: proof.task.rewardToken || 'ECO',
+            ...(onChainRaw !== undefined && onChainRaw !== null
+              ? { onChainTaskId: onChainRaw }
+              : {}),
+            ...(proof.photos?.[0]?.cid ? { proofCid: proof.photos[0].cid } : {}),
           });
         } catch (err) {
           const message = err instanceof Error ? err.message : String(err);

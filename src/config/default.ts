@@ -48,6 +48,13 @@ export default {
     network: process.env.STELLAR_NETWORK || 'testnet',
     oracleSecretKey: process.env.STELLAR_ORACLE_SECRET_KEY || '',
     rewardEngineContractId: process.env.REWARD_ENGINE_CONTRACT_ID || '',
+    taskRegistryContractId: process.env.TASK_REGISTRY_CONTRACT_ID || '',
+    usdcContractId: process.env.USDC_CONTRACT_ID || '',
+    sorobanRpcUrl:
+      process.env.SOROBAN_RPC_URL ||
+      ((process.env.STELLAR_NETWORK || 'testnet') === 'testnet'
+        ? 'https://soroban-testnet.stellar.org'
+        : 'https://mainnet.sorobanrpc.com'),
   },
   ipfs: { web3StorageToken: process.env.WEB3_STORAGE_TOKEN || '' },
   notification: {
