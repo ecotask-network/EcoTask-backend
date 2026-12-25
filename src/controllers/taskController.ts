@@ -107,14 +107,18 @@ export const deleteTask = asyncHandler(async (req: Request, res: Response) => {
 });
 
 function formatTaskForApi(
-  task: Record<string, unknown> & { rewardAmountMicros?: bigint | null },
+  task: Record<string, unknown> & {
+    rewardAmountMicros?: bigint | null;
+    onChainTaskId?: bigint | null;
+  },
 ) {
   if (!task) return task;
-  const { rewardAmountMicros, ...rest } = task;
+  const { rewardAmountMicros, onChainTaskId, ...rest } = task;
   return {
     ...rest,
     ...(rewardAmountMicros != null
       ? { rewardAmount: formatRewardAmount(rewardAmountMicros) }
       : {}),
+    ...(onChainTaskId != null ? { onChainTaskId: onChainTaskId.toString() } : {}),
   };
 }

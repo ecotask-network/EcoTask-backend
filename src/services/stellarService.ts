@@ -40,6 +40,7 @@ export interface RewardParams {
   assetCode: string;
   onChainTaskId?: number | bigint;
   proofCid?: string;
+  oracleSecretKey?: string;
 }
 
 const SOROBAN_POLL_INTERVAL_MS = 1500;
@@ -100,13 +101,15 @@ export async function submitSorobanReward(params: {
   onChainTaskId: number | bigint;
   proofCid: string;
   amount: string;
+  oracleSecretKey?: string;
 }): Promise<string> {
   const contractId = config.stellar.rewardEngineContractId;
   if (!contractId) {
     throw new Error('REWARD_ENGINE_CONTRACT_ID is not configured');
   }
 
-  const oracleKeypair = Keypair.fromSecret(config.stellar.oracleSecretKey);
+  const secret = params.oracleSecretKey || config.stellar.oracleSecretKey;
+  const oracleKeypair = Keypair.fromSecret(secret);
   const networkPassphrase =
     config.stellar.network === 'testnet' ? Networks.TESTNET : Networks.PUBLIC;
   const rpcServer = new rpc.Server(config.stellar.sorobanRpcUrl);
@@ -137,9 +140,18 @@ export async function submitSorobanReward(params: {
 }
 
 export async function submitReward(params: RewardParams): Promise<string> {
-  const { userWallet, taskId, amount, assetCode, onChainTaskId, proofCid } = params;
+  const {
+    userWallet,
+    taskId,
+    amount,
+    assetCode,
+    onChainTaskId,
+    proofCid,
+    oracleSecretKey,
+  } = params;
 
-  if (!config.stellar.oracleSecretKey || config.stellar.oracleSecretKey === 'mock') {
+  const effectiveSecret = oracleSecretKey || config.stellar.oracleSecretKey;
+  if (!effectiveSecret || effectiveSecret === 'mock') {
     logger.info('Mock Stellar reward', {
       amount: Number(amount) / 10000000,
       assetCode,
@@ -155,6 +167,7 @@ export async function submitReward(params: RewardParams): Promise<string> {
       onChainTaskId,
       proofCid,
       amount,
+      oracleSecretKey: effectiveSecret,
     });
   }
 

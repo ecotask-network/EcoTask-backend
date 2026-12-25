@@ -55,6 +55,7 @@ model Task {
   type      String
   rewardAmountMicros BigInt  @map("reward_amount_micros")
   rewardToken String? @map("reward_token")
+  onChainTaskId BigInt? @unique @map("on_chain_task_id")
   lat       Float
   lng       Float
   radiusMeters Float  @default(100) @map("radius_meters")
