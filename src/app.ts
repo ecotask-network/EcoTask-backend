@@ -17,6 +17,7 @@ import notificationRoutes from './routes/notifications.js';
 import adminNotificationRoutes from './routes/adminNotifications.js';
 import adminQueueRoutes from './routes/adminQueues.js';
 import validatorRoutes from './routes/validators.js';
+import protocolRoutes from './routes/protocols.js';
 import { errorHandler } from './middleware/errorHandler.js';
 import { apiLimiter, authLimiter, proofLimiter } from './middleware/rateLimit.js';
 import { sanitizeInput } from './middleware/sanitize.js';
@@ -84,6 +85,7 @@ app.use('/audit', auditRoutes);
 app.use('/notifications', notificationRoutes);
 app.use('/admin', adminNotificationRoutes);
 app.use('/admin', adminQueueRoutes);
+app.use('/api', protocolRoutes);
 app.use(validatorRoutes);
 
 app.use((_req, res) => {
